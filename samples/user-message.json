@@ -1,0 +1,14 @@
+{
+  "userId": 12345,
+  "userName": "4A6F686E",
+  "email": "john@example.com",
+  "age": 34,
+  "priority": "high",
+  "userAddress": {
+    "city": "Pune",
+    "zip": "411001"
+  },
+  "roles": ["admin", "dev-ops"],
+  "flags": ["active", "verified"],
+  "contact": { "phone": "919876543210" }
+}

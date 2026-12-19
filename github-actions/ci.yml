@@ -1,0 +1,27 @@
+# Move this file to .github/workflows/ci.yml (see README "Push to GitHub").
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Build and test
+        run: mvn -B clean verify
+      - name: Smoke test the CLI
+        run: |
+          java -jar asn1-cli/target/asn1-cli.jar compile samples/user-message.asn
+          java -jar asn1-cli/target/asn1-cli.jar encode samples/user-message.asn --type UserMessage --value samples/user-message.json --out msg.der
+          java -jar asn1-cli/target/asn1-cli.jar decode samples/user-message.asn --type UserMessage --in msg.der
+      - uses: actions/upload-artifact@v4
+        with:
+          name: asn1-cli
+          path: asn1-cli/target/asn1-cli.jar

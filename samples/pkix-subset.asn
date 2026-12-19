@@ -1,0 +1,74 @@
+-- Subset of RFC 5280 (PKIX1Explicit88) sufficient to decode X.509 v3 certificates.
+-- Used by the interoperability test: a certificate created by OpenSSL is decoded and
+-- re-encoded with DER, and the bytes must be identical.
+PKIX1Explicit88Subset DEFINITIONS EXPLICIT TAGS ::= BEGIN
+
+Certificate ::= SEQUENCE {
+    tbsCertificate       TBSCertificate,
+    signatureAlgorithm   AlgorithmIdentifier,
+    signature            BIT STRING
+}
+
+TBSCertificate ::= SEQUENCE {
+    version         [0] Version DEFAULT v1,
+    serialNumber        CertificateSerialNumber,
+    signature           AlgorithmIdentifier,
+    issuer              Name,
+    validity            Validity,
+    subject             Name,
+    subjectPublicKeyInfo SubjectPublicKeyInfo,
+    issuerUniqueID  [1] IMPLICIT UniqueIdentifier OPTIONAL,
+    subjectUniqueID [2] IMPLICIT UniqueIdentifier OPTIONAL,
+    extensions      [3] Extensions OPTIONAL
+}
+
+Version ::= INTEGER { v1(0), v2(1), v3(2) }
+
+CertificateSerialNumber ::= INTEGER
+
+AlgorithmIdentifier ::= SEQUENCE {
+    algorithm   OBJECT IDENTIFIER,
+    parameters  ANY DEFINED BY algorithm OPTIONAL
+}
+
+Name ::= CHOICE { rdnSequence RDNSequence }
+
+RDNSequence ::= SEQUENCE OF RelativeDistinguishedName
+
+RelativeDistinguishedName ::= SET SIZE (1..MAX) OF AttributeTypeAndValue
+
+AttributeTypeAndValue ::= SEQUENCE {
+    type   AttributeType,
+    value  AttributeValue
+}
+
+AttributeType ::= OBJECT IDENTIFIER
+
+AttributeValue ::= ANY
+
+Validity ::= SEQUENCE {
+    notBefore  Time,
+    notAfter   Time
+}
+
+Time ::= CHOICE {
+    utcTime      UTCTime,
+    generalTime  GeneralizedTime
+}
+
+UniqueIdentifier ::= BIT STRING
+
+SubjectPublicKeyInfo ::= SEQUENCE {
+    algorithm         AlgorithmIdentifier,
+    subjectPublicKey  BIT STRING
+}
+
+Extensions ::= SEQUENCE SIZE (1..MAX) OF Extension
+
+Extension ::= SEQUENCE {
+    extnID     OBJECT IDENTIFIER,
+    critical   BOOLEAN DEFAULT FALSE,
+    extnValue  OCTET STRING
+}
+
+END
